@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCQ Quiz</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f3f5f9; color: #1c2434; }
+  header { background: linear-gradient(135deg, #2d4fd6, #1a2f8a); color: #fff; padding: 18px 16px; text-align: center; box-shadow: 0 4px 12px rgba(45,79,214,.3); }
+  header h1 { margin: 0; font-size: 22px; cursor: pointer; text-shadow: 0 2px 4px rgba(0,0,0,.2); }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; }
+  .pagetitle { margin: 4px 0 14px; font-size: 20px; }
+  .progress { text-align: center; font-weight: 600; margin: 8px 0 16px; color: #475069; }
+  .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .q { font-weight: 600; font-size: 17px; margin: 0 0 12px; line-height: 1.5; }
+
+  /* 3D Buttons */
+  .tile { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left;
+          background: linear-gradient(145deg, #ffffff, #e6e9f2); border: none; border-radius: 12px; padding: 16px; margin-bottom: 12px;
+          font-family: inherit; font-size: 17px; cursor: pointer; color: inherit;
+          box-shadow: 0 6px 0 #b8c0d8, 0 8px 16px rgba(0,0,0,.15);
+          transform: translateY(0); transition: all .15s ease; }
+  .tile:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #b8c0d8, 0 12px 20px rgba(0,0,0,.2); }
+  .tile:active { transform: translateY(4px); box-shadow: 0 2px 0 #b8c0d8, 0 4px 8px rgba(0,0,0,.15); }
+  .tile .tname { font-weight: 700; }
+  .tile .tsub { font-size: 14px; color: #6b738c; white-space: nowrap; }
+  .tile .badge { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
+  .badge.new { background: #eef1ff; color: #2d4fd6; }
+  .badge.going { background: #fff3c4; color: #8a6100; }
+  .badge.done { background: #e6f7ea; color: #146b2b; }
+
+  .back { background: linear-gradient(145deg, #ffffff, #e6e9f2); border: none; border-radius: 8px; padding: 10px 16px; font-size: 15px; font-family: inherit; cursor: pointer; margin-bottom: 12px;
+          box-shadow: 0 4px 0 #b8c0d8, 0 6px 12px rgba(0,0,0,.12); transform: translateY(0); transition: all .15s ease; font-weight: 600; }
+  .back:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #b8c0d8, 0 10px 16px rgba(0,0,0,.18); }
+  .back:active { transform: translateY(3px); box-shadow: 0 1px 0 #b8c0d8; }
+
+  /* विकल्प */
+  .opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+         background: linear-gradient(145deg, #f7f8fc, #e8ebf3); border: none; border-radius: 10px; padding: 12px 16px; margin-bottom: 10px;
+         font-size: 16px; cursor: pointer; color: inherit; font-family: inherit; line-height: 1.4;
+         box-shadow: 0 4px 0 #b8c0d8, 0 6px 12px rgba(0,0,0,.1); transform: translateY(0); transition: all .15s ease; }
+  .opt .dot { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #8a93ad; background: #fff;
+              display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: #fff; transition: all .2s; }
+  .opt .txt { flex: 1; }
+  .opt:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 0 #b8c0d8, 0 10px 16px rgba(0,0,0,.15); }
+  .opt:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #b8c0d8; }
+  .opt:disabled { cursor: not-allowed; transform: none; }
+  .opt.correct { background: linear-gradient(145deg, #e6f7ea, #c8ebd0); color: #146b2b; font-weight: 600; box-shadow: 0 4px 0 #1f9d3f, 0 6px 12px rgba(31,157,63,.2); }
+  .opt.correct .dot { background: #1f9d3f; border-color: #1f9d3f; }
+  .opt.wrong { background: linear-gradient(145deg, #fdeaea, #f8d0d0); color: #a31f1f; font-weight: 600; box-shadow: 0 4px 0 #d93636, 0 6px 12px rgba(217,54,54,.2); }
+  .opt.wrong .dot { background: #d93636; border-color: #d93636; }
+  .opt.reveal { box-shadow: 0 4px 0 #1f9d3f, 0 6px 12px rgba(31,157,63,.15); }
+  .opt.reveal .dot { border-color: #1f9d3f; }
+  .empty { text-align: center; color: #6b738c; padding: 40px 10px; }
+
+  /* OMR sheet */
+  .omr h2 { margin: 0 0 4px; font-size: 19px; }
+  .omr .sub { margin: 0 0 12px; font-size: 13px; color: #6b738c; }
+  .omr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px 14px; }
+  .omr-row { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 8px; }
+  .omr-row .num { width: 34px; text-align: right; font-weight: 700; color: #475069; cursor: pointer; text-decoration: underline dotted; }
+  .bubble { width: 36px; height: 36px; border-radius: 50%; border: none; background: linear-gradient(145deg, #ffffff, #dfe3ee); font-size: 14px; font-weight: 700;
+            color: #475069; cursor: pointer; padding: 0; font-family: inherit;
+            box-shadow: 0 3px 0 #b8c0d8, 0 4px 8px rgba(0,0,0,.1); transform: translateY(0); transition: all .15s ease; }
+  .bubble:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 0 #b8c0d8, 0 8px 12px rgba(0,0,0,.15); }
+  .bubble:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #b8c0d8; }
+  .bubble:disabled { cursor: not-allowed; transform: none; }
+  .bubble.correct { background: linear-gradient(145deg, #1f9d3f, #157a2e); color: #fff; box-shadow: 0 3px 0 #146b2b, 0 4px 8px rgba(31,157,63,.3); }
+  .bubble.wrong { background: linear-gradient(145deg, #d93636, #b02323); color: #fff; box-shadow: 0 3px 0 #a31f1f, 0 4px 8px rgba(217,54,54,.3); }
+  .bubble.reveal { background: linear-gradient(145deg, #e6f7ea, #c8ebd0); color: #1f9d3f; box-shadow: 0 3px 0 #1f9d3f; }
+
+  .result { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 8px 24px rgba(0,0,0,.15); border: 3px solid #2d4fd6; animation: popIn .4s ease; }
+  @keyframes popIn { 0% { transform: scale(.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .result h2 { margin: 0 0 8px; text-align: center; }
+  .result .big { text-align: center; font-size: 42px; font-weight: 800; margin: 8px 0; background: linear-gradient(135deg, #2d4fd6, #1a2f8a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .result .msg { text-align: center; font-size: 24px; font-weight: 700; margin-bottom: 16px; }
+  .result .note { text-align: center; margin-top: 14px; font-size: 14px; color: #475069; background: #f3f5f9; border-radius: 8px; padding: 12px; }
+  table { width: 100%; border-collapse: collapse; border-radius: 8px; overflow: hidden; }
+  th, td { border: 1px solid #dfe3ee; padding: 10px; text-align: center; }
+  th { background: #eef1ff; }
+  tr.active td { background: #fff3c4; font-weight: 700; }
+  .err { background: #fdeaea; color: #a31f1f; padding: 12px; border-radius: 8px; margin-bottom: 12px; }
+  footer { text-align: center; padding: 16px; font-size: 13px; }
+  footer a { color: #2d4fd6; }
+
+  /* Nav buttons */
+  .nav-btns { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 24px 0; }
+  .nav-btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 24px; border: none; border-radius: 12px;
+             font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; color: #fff;
+             transform: translateY(0); transition: all .15s ease; text-decoration: none; }
+  .nav-btn:active { transform: translateY(4px); }
+  .nav-btn.whatsapp { background: linear-gradient(145deg, #25d366, #1da851); box-shadow: 0 6px 0 #157a3c, 0 8px 16px rgba(37,211,102,.3); }
+  .nav-btn.whatsapp:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #157a3c, 0 12px 20px rgba(37,211,102,.4); }
+  .nav-btn.store { background: linear-gradient(145deg, #ff9800, #e68a00); box-shadow: 0 6px 0 #b36b00, 0 8px 16px rgba(255,152,0,.3); }
+  .nav-btn.store:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #b36b00, 0 12px 20px rgba(255,152,0,.4); }
+  .nav-btn.admin { background: linear-gradient(145deg, #2d4fd6, #1a2f8a); box-shadow: 0 6px 0 #0f1f5c, 0 8px 16px rgba(45,79,214,.3); }
+  .nav-btn.admin:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #0f1f5c, 0 12px 20px rgba(45,79,214,.4); }
+
+  /* Emoji overlay */
+  .emoji-overlay { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0); font-size: 100px;
+                   z-index: 9999; pointer-events: none; animation: emojiPop .8s ease forwards; }
+  @keyframes emojiPop { 0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+                        50% { transform: translate(-50%, -50%) scale(1.3); opacity: 1; }
+                        100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+  .emoji-overlay.fade-out { animation: emojiFade .4s ease forwards; }
+  @keyframes emojiFade { 0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+                         100% { transform: translate(-50%, -50%) scale(0); opacity: 0; } }
+
+  /* Flower shower */
+  .flower { position: fixed; top: -50px; font-size: 30px; z-index: 9998; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+                    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+
+  /* Password modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; z-index: 10000; animation: fadeIn .2s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal { background: #fff; border-radius: 16px; padding: 28px; width: 90%; max-width: 360px; box-shadow: 0 20px 40px rgba(0,0,0,.3); animation: popIn .3s ease; }
+  .modal h3 { margin: 0 0 16px; text-align: center; }
+  .modal input { width: 100%; padding: 14px; border: 2px solid #dfe3ee; border-radius: 10px; font-size: 16px; font-family: inherit; margin-bottom: 16px; }
+  .modal input:focus { outline: none; border-color: #2d4fd6; }
+  .modal .btn-row { display: flex; gap: 10px; }
+  .modal button { flex: 1; padding: 12px; border: none; border-radius: 10px; font-size: 16px; font-family: inherit; font-weight: 700; cursor: pointer;
+                  box-shadow: 0 4px 0 #b8c0d8; transform: translateY(0); transition: all .15s ease; }
+  .modal button:active { transform: translateY(3px); box-shadow: 0 1px 0 #b8c0d8; }
+  .modal .ok { background: linear-gradient(145deg, #2d4fd6, #1a2f8a); color: #fff; box-shadow: 0 4px 0 #0f1f5c; }
+  .modal .cancel { background: linear-gradient(145deg, #e0e3ee, #c8cde0); color: #475069; }
+
+  /* ========== Welcome page ========== */
+  #welcome { position: fixed; inset: 0; z-index: 20000; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+             background: linear-gradient(160deg, #2d4fd6, #8a3fe0 55%, #ff6fae); overflow: hidden; transition: opacity .5s ease; }
+  #welcome.hide { opacity: 0; pointer-events: none; }
+  #wVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .w-shade { position: absolute; inset: 0; background: rgba(10,15,40,.35); }
+  .w-content { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+               text-align: center; color: #fff; padding: 20px; text-shadow: 0 3px 10px rgba(0,0,0,.7); }
+  .w-emoji { font-size: 76px; animation: floaty 2.4s ease-in-out infinite; }
+  .w-content h1 { margin: 10px 0 6px; font-size: 30px; line-height: 1.3; }
+  .w-content p { margin: 0; font-size: 17px; opacity: .95; }
+  #wErr { margin-top: 18px; background: rgba(255,255,255,.92); color: #a31f1f; padding: 8px 14px; border-radius: 10px; font-size: 14px; text-shadow: none; display: none; }
+  .w-btn { position: relative; margin-bottom: 44px; border: none; cursor: pointer; font-family: inherit; color: #fff;
+           font-size: 24px; font-weight: 800; padding: 16px 54px; border-radius: 22px; text-shadow: 0 2px 3px rgba(0,0,0,.35);
+           background: linear-gradient(160deg, #ffd34d, #f08a00);
+           box-shadow: 0 9px 0 #a35a00, 0 16px 22px rgba(0,0,0,.4), inset 0 3px 0 rgba(255,255,255,.45);
+           transition: transform .08s ease, box-shadow .08s ease; animation: pulse 1.8s ease-in-out infinite; }
+  .w-btn:hover { filter: brightness(1.08); }
+  .w-btn:active { transform: translateY(7px); box-shadow: 0 2px 0 #a35a00, 0 4px 8px rgba(0,0,0,.4), inset 0 3px 0 rgba(255,255,255,.45); animation: none; }
+  @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+</style>
+</head>
+<body>
+<div id="welcome">
+  <video id="wVideo" autoplay muted loop playsinline preload="auto">
+    <source src="video.mp4" type="video/mp4">
+  </video>
+  <div class="w-shade"></div>
+  <div class="w-content">
+    <div class="w-emoji">📝</div>
+    <h1>MCQ Quiz में आपका स्वागत है</h1>
+    <p>by kishan_raj</p>
+    <div id="wErr">⚠️ video.mp4 नहीं मिली — फाइल का नाम और जगह जाँचो</div>
+  </div>
+  <button class="w-btn" id="welcomeBtn">🚀 Welcome</button>
+</div>
+
+<header>
+  <h1 id="homeLink">📝 MCQ Quiz by kishan_raj</h1>
+</header>
+<main>
+  <div id="error"></div>
+  <div id="view">Loding…</div>
+
+  <div class="nav-btns" id="navBtns">
+    <button class="nav-btn admin" id="adminBtn">🔐 Admin Panel</button>
+    <a class="nav-btn whatsapp" href="https://wa.me/919507952101" target="_blank" rel="noopener">💬 WhatsApp Contact</a>
+    <a class="nav-btn store" href="https://kishanrajhacker.github.io/my-apt-store-wep-page/#/" target="_blank" rel="noopener">🛒 Premium APK Store</a>
+  </div>
+</main>
+<footer>Made with ❤️ by kishan_raj</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC-Y_D0d_YeTC3xF3ckw44GxfW6pAJahmg",
+  authDomain: "coching-58720.firebaseapp.com",
+  databaseURL: "https://coching-58720-default-rtdb.firebaseio.com",
+  projectId: "coching-58720",
+  storageBucket: "coching-58720.firebasestorage.app",
+  messagingSenderId: "711087344030",
+  appId: "1:711087344030:web:92af5e32cae15680dfae8f"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const ROOT = "questions/v2";
+
+/* ---------- Welcome page ---------- */
+const welcomeEl = document.getElementById("welcome");
+const wVideo = document.getElementById("wVideo");
+wVideo.querySelector("source").addEventListener("error", () => {
+  document.getElementById("wErr").style.display = "block";
+});
+wVideo.play().catch(() => {});
+document.getElementById("welcomeBtn").addEventListener("click", () => {
+  welcomeEl.classList.add("hide");
+  setTimeout(() => { welcomeEl.style.display = "none"; wVideo.pause(); }, 500);
+});
+
+
+const viewEl = document.getElementById("view");
+const errorEl = document.getElementById("error");
+
+let chapters = {};
+let tests = {};
+let loaded = { chapters: false, tests: false };
+
+// जो Test अभी खुला है उसके सवाल
+let questions = [];
+let qLoaded = false;
+let loadedQFor = null;
+let unsubQ = null;
+
+// इस Test के user के उत्तर (browser में सेव रहते हैं)
+let cur = { testId: null, ver: null, a: {} };
+let scrollPending = false;
+
+/* ---------- छोटे सहायक ---------- */
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function sorted(obj) {
+  return Object.entries(obj || {})
+    .map(([id, v]) => ({ id, ...v }))
+    .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+}
+function go(hash) { location.hash = hash; }
+
+/* ---------- Emoji popup ---------- */
+function showEmoji(emoji) {
+  const div = document.createElement("div");
+  div.className = "emoji-overlay";
+  div.textContent = emoji;
+  document.body.appendChild(div);
+  setTimeout(() => {
+    div.classList.add("fade-out");
+    setTimeout(() => div.remove(), 400);
+  }, 800);
+}
+
+/* ---------- Flower shower ---------- */
+function showerFlowers() {
+  const flowers = ["🌸", "🌺", "🌼", "🌻", "🌹", "💐", "🏵️"];
+  let count = 0;
+  const total = 40;
+  const interval = setInterval(() => {
+    if (count >= total) { clearInterval(interval); return; }
+    const f = document.createElement("div");
+    f.className = "flower";
+    f.textContent = flowers[Math.floor(Math.random() * flowers.length)];
+    f.style.left = Math.random() * 100 + "vw";
+    f.style.animationDuration = (Math.random() * 2 + 2) + "s";
+    f.style.fontSize = (Math.random() * 20 + 20) + "px";
+    document.body.appendChild(f);
+    setTimeout(() => f.remove(), 4000);
+    count++;
+  }, 150);
+}
+
+/* ---------- Browser में उत्तर सेव करना ---------- */
+function loadSaved(id, ver) {
+  try {
+    const raw = localStorage.getItem("mcq_" + id);
+    if (raw) {
+      const o = JSON.parse(raw);
+      if (o && o.v === ver) return o;
+    }
+  } catch (e) {}
+  return { v: ver, a: {} };
+}
+function saveState(id, ver, a, extra) {
+  try {
+    localStorage.setItem("mcq_" + id, JSON.stringify(Object.assign({ v: ver, a: a }, extra || {})));
+  } catch (e) {}
+}
+
+/* ---------- Database से सुनना ---------- */
+function errH(err) {
+  errorEl.innerHTML = '<div class="err">Database से जुड़ नहीं पाए: ' + err.message + "</div>";
+}
+onValue(ref(db, ROOT + "/chapters"), (s) => { chapters = s.val() || {}; loaded.chapters = true; errorEl.innerHTML = ""; route(); }, errH);
+onValue(ref(db, ROOT + "/tests"), (s) => { tests = s.val() || {}; loaded.tests = true; errorEl.innerHTML = ""; route(); }, errH);
+
+function ensureQuestions(id) {
+  if (loadedQFor === id) return;
+  if (unsubQ) { unsubQ(); unsubQ = null; }
+  loadedQFor = id;
+  questions = [];
+  qLoaded = false;
+  unsubQ = onValue(ref(db, ROOT + "/questions/" + id), (snap) => {
+    questions = sorted(snap.val());
+    qLoaded = true;
+    if (loadedQFor === id) route();
+  }, errH);
+}
+function leaveTest() {
+  if (unsubQ) { unsubQ(); unsubQ = null; }
+  loadedQFor = null;
+  questions = [];
+  qLoaded = false;
+}
+
+/* ---------- पेज बदलना (Home → Chapter → Test) ---------- */
+function route() {
+  if (!loaded.chapters || !loaded.tests) { viewEl.textContent = "लोड हो रहा है…"; return; }
+  const m = (location.hash || "").match(/^#\/(c|t)\/(.+)$/);
+  if (!m) { leaveTest(); renderHome(); return; }
+  if (m[1] === "c") { leaveTest(); renderChapter(m[2]); return; }
+  renderTest(m[2]);
+}
+window.addEventListener("hashchange", () => { window.scrollTo(0, 0); route(); });
+document.getElementById("homeLink").addEventListener("click", () => go("#/"));
+
+function backBtn(label, hash) {
+  const b = el("button", "back", "← " + label);
+  b.addEventListener("click", () => go(hash));
+  return b;
+}
+
+/* ---------- 1) Home: सारे Chapters ---------- */
+function renderHome() {
+  viewEl.innerHTML = "";
+  viewEl.appendChild(el("h2", "pagetitle", "📚 Chapters"));
+
+  const list = sorted(chapters).filter((c) => c.visible !== false);
+  if (list.length === 0) {
+    viewEl.appendChild(el("div", "empty", "अभी कोई Chapter उपलब्ध नहीं है।"));
+    return;
+  }
+  list.forEach((c) => {
+    const n = sorted(tests).filter((t) => t.chapterId === c.id && t.visible !== false).length;
+    const tile = el("button", "tile");
+    tile.append(el("span", "tname", c.name), el("span", "tsub", n + " Test  ›"));
+    tile.addEventListener("click", () => go("#/c/" + c.id));
+    viewEl.appendChild(tile);
+  });
+}
+
+/* ---------- 2) Chapter: उसके सारे Tests ---------- */
+function renderChapter(id) {
+  const c = chapters[id];
+  if (!c || c.visible === false) { go("#/"); return; }
+
+  viewEl.innerHTML = "";
+  viewEl.appendChild(backBtn("सारे Chapters", "#/"));
+  viewEl.appendChild(el("h2", "pagetitle", c.name));
+
+  const list = sorted(tests).filter((t) => t.chapterId === id && t.visible !== false);
+  if (list.length === 0) {
+    viewEl.appendChild(el("div", "empty", "इस Chapter में अभी कोई Test नहीं है।"));
+    return;
+  }
+
+  list.forEach((t) => {
+    const s = loadSaved(t.id, t.resetVersion || 0);
+    const answered = Object.keys(s.a || {}).length;
+
+    const tile = el("button", "tile");
+    const left = el("span");
+    left.appendChild(el("div", "tname", t.name));
+    left.appendChild(el("div", "tsub", (t.count || 0) + " सवाल"));
+
+    let badge;
+    if (s.done) badge = el("span", "badge done", "✅ पूरा " + s.score + "/" + s.total);
+    else if (answered > 0) badge = el("span", "badge going", "जारी (" + answered + ")");
+    else badge = el("span", "badge new", "नया");
+
+    tile.append(left, badge);
+    tile.addEventListener("click", () => go("#/t/" + t.id));
+    viewEl.appendChild(tile);
+  });
+}
+
+/* ---------- 3) Test: सवाल + OMR + रिज़ल्ट ---------- */
+function choose(id, q, idx) {
+  if (cur.a[q.id] !== undefined) return;
+  cur.a[q.id] = idx;
+  saveState(id, cur.ver, cur.a);
+
+  // Emoji show
+  if (idx === q.correct) {
+    showEmoji("😃");
+  } else {
+    showEmoji("😞");
+  }
+
+  if (questions.every((x) => cur.a[x.id] !== undefined)) scrollPending = true;
+  renderTest(id);
+}
+
+function renderTest(id) {
+  const t = tests[id];
+  const ch = t ? chapters[t.chapterId] : null;
+  if (!t || t.visible === false || !ch || ch.visible === false) {
+    leaveTest();
+    go("#/");
+    return;
+  }
+
+  ensureQuestions(id);
+
+  const ver = t.resetVersion || 0;
+  if (cur.testId !== id || cur.ver !== ver) {
+    cur = { testId: id, ver: ver, a: loadSaved(id, ver).a || {} };
+  }
+
+  viewEl.innerHTML = "";
+  viewEl.appendChild(backBtn(ch.name, "#/c/" + t.chapterId));
+  viewEl.appendChild(el("h2", "pagetitle", t.name));
+
+  if (!qLoaded) { viewEl.appendChild(el("div", "empty", "सवाल लोड हो रहे हैं…")); return; }
+  if (questions.length === 0) { viewEl.appendChild(el("div", "empty", "इस Test में अभी सवाल नहीं हैं।")); return; }
+
+  const total = questions.length;
+  const done = questions.filter((q) => cur.a[q.id] !== undefined).length;
+  const score = questions.filter((q) => cur.a[q.id] === q.correct).length;
+
+  viewEl.appendChild(el("div", "progress", done < total ? "उत्तर दिए: " + done + " / " + total : "सभी सवाल पूरे हुए ✅"));
+
+  // ---- सवाल वाले कार्ड ----
+  questions.forEach((q, i) => {
+    const card = el("div", "card");
+    card.id = "q-" + i;
+    card.appendChild(el("p", "q", (i + 1) + ". " + q.question));
+
+    const picked = cur.a[q.id];
+    const answered = picked !== undefined;
+
+    (q.options || []).forEach((text, idx) => {
+      const btn = el("button", "opt");
+      const dot = el("span", "dot");
+      btn.appendChild(dot);
+      btn.appendChild(el("span", "txt", "(" + "ABCD"[idx] + ")  " + text));
+
+      if (answered) {
+        btn.disabled = true;
+        if (idx === picked && idx === q.correct) { btn.classList.add("correct"); dot.textContent = "✓"; }
+        else if (idx === picked) { btn.classList.add("wrong"); dot.textContent = "✗"; }
+        else if (idx === q.correct) { btn.classList.add("reveal"); }
+      } else {
+        btn.addEventListener("click", () => choose(id, q, idx));
+      }
+      card.appendChild(btn);
+    });
+    viewEl.appendChild(card);
+  });
+
+  // ---- OMR शीट ----
+  const omr = el("div", "card omr");
+  omr.appendChild(el("h2", "", "🟢 OMR शीट"));
+  omr.appendChild(el("p", "sub", "यहाँ भी गोला दबाकर उत्तर दे सकते हैं। सवाल नंबर दबाने पर उस सवाल तक पहुँच जाएँगे।"));
+
+  const grid = el("div", "omr-grid");
+  questions.forEach((q, i) => {
+    const row = el("div", "omr-row");
+    const num = el("span", "num", String(i + 1));
+    num.addEventListener("click", () => {
+      document.getElementById("q-" + i).scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    row.appendChild(num);
+
+    const picked = cur.a[q.id];
+    const answered = picked !== undefined;
+
+    (q.options || []).forEach((_, idx) => {
+      const b = el("button", "bubble", "ABCD"[idx]);
+      if (answered) {
+        b.disabled = true;
+        if (idx === picked && idx === q.correct) b.classList.add("correct");
+        else if (idx === picked) b.classList.add("wrong");
+        else if (idx === q.correct) b.classList.add("reveal");
+      } else {
+        b.addEventListener("click", () => choose(id, q, idx));
+      }
+      row.appendChild(b);
+    });
+    grid.appendChild(row);
+  });
+  omr.appendChild(grid);
+  viewEl.appendChild(omr);
+
+  // ---- रिज़ल्ट (सब हल होने पर) ----
+  if (done < total) return;
+
+  const pct = (score * 100) / total;
+  const bands = [
+    { min: 90, label: "90% – 100%", msg: "woh kareja garda uda delu 🔥" },
+    { min: 75, label: "75% – 89%", msg: "bahut badhiya kareja" },
+    { min: 55, label: "55% – 74%", msg: "अच्छा प्रयास" },
+    { min: 0,  label: "0% – 54%",  msg: "एक बार फिर रिवीजन करो" }
+  ];
+  const mine = bands.find((b) => pct >= b.min);
+
+  saveState(id, cur.ver, cur.a, { done: true, score: score, total: total });
+
+  let rows = "";
+  bands.forEach((b) => {
+    rows += '<tr class="' + (b === mine ? "active" : "") + '"><td>' + b.label + "</td><td>" + b.msg + "</td></tr>";
+  });
+
+  const res = el("div", "result");
+  res.innerHTML =
+    "<h2>आपका रिज़ल्ट</h2>" +
+    '<div class="big">' + score + " / " + total + " (" + Math.round(pct) + "%)</div>" +
+    '<div class="msg">' + mine.msg + "</div>" +
+    "<table><tr><th>सही उत्तर (%)</th><th>परिणाम</th></tr>" + rows + "</table>" +
+    '<div class="note">✅ आपने यह Test पूरा कर लिया है। दोबारा देने के लिए Admin से अनुमति लें।</div>';
+  viewEl.appendChild(res);
+
+  // Flower shower on good result (>=75%)
+  if (pct >= 75) {
+    showerFlowers();
+  }
+
+  if (scrollPending) {
+    scrollPending = false;
+    res.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+
+/* ---------- Admin password modal ---------- */
+document.getElementById("adminBtn").addEventListener("click", () => {
+  const overlay = document.createElement("div");
+  overlay.className = "modal-overlay";
+  overlay.innerHTML = `
+    <div class="modal">
+      <h3>🔐 Admin Password</h3>
+      <input type="password" id="adminPass" placeholder="पासवर्ड डालें" autocomplete="off">
+      <div class="btn-row">
+        <button class="cancel" id="cancelPass">Cancel</button>
+        <button class="ok" id="okPass">Enter</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+
+  const input = overlay.querySelector("#adminPass");
+  input.focus();
+
+  function close() { overlay.remove(); }
+  function submit() {
+    if (input.value === "kishan") {
+      close();
+      window.location.href = "admin.html";
+    } else {
+      showEmoji("😞");
+      input.value = "";
+      input.placeholder = "❌ गलत पासवर्ड! फिर कोशिश करें";
+      input.style.borderColor = "#d93636";
+      setTimeout(() => { input.style.borderColor = ""; input.placeholder = "पासवर्ड डालें"; }, 1500);
+    }
+  }
+
+  overlay.querySelector("#cancelPass").addEventListener("click", close);
+  overlay.querySelector("#okPass").addEventListener("click", submit);
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
+  overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
+});
+
+route();
+</script>
+</body>
+</html>
